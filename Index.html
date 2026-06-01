@@ -3,59 +3,134 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Piedra, Papel o Tijera</title>
+<title>Juego del Gato</title>
+
 <style>
 body{
     font-family: Arial, sans-serif;
     text-align:center;
-    margin-top:50px;
+    background:#f0f0f0;
 }
-button{
-    padding:10px 20px;
-    margin:10px;
-    font-size:18px;
+
+h1{
+    margin-top:20px;
+}
+
+#tablero{
+    display:grid;
+    grid-template-columns:repeat(3,100px);
+    gap:5px;
+    justify-content:center;
+    margin:20px auto;
+}
+
+.casilla{
+    width:100px;
+    height:100px;
+    background:white;
+    border:2px solid #333;
+    font-size:50px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
     cursor:pointer;
 }
-#resultado{
-    margin-top:20px;
-    font-size:22px;
-    font-weight:bold;
+
+button{
+    padding:10px 20px;
+    font-size:16px;
 }
 </style>
 </head>
 <body>
 
-<h1>Piedra, Papel o Tijera</h1>
+<h1>Juego del Gato</h1>
 
-<button onclick="jugar('Piedra')">🪨 Piedra</button>
-<button onclick="jugar('Papel')">📄 Papel</button>
-<button onclick="jugar('Tijera')">✂️ Tijera</button>
+<div id="tablero">
+    <div class="casilla" data-index="0"></div>
+    <div class="casilla" data-index="1"></div>
+    <div class="casilla" data-index="2"></div>
+    <div class="casilla" data-index="3"></div>
+    <div class="casilla" data-index="4"></div>
+    <div class="casilla" data-index="5"></div>
+    <div class="casilla" data-index="6"></div>
+    <div class="casilla" data-index="7"></div>
+    <div class="casilla" data-index="8"></div>
+</div>
 
-<div id="resultado"></div>
+<h2 id="mensaje">Turno de X</h2>
+
+<button onclick="reiniciar()">Reiniciar</button>
 
 <script>
-function jugar(eleccionJugador) {
-    const opciones = ["Piedra", "Papel", "Tijera"];
-    const eleccionCPU = opciones[Math.floor(Math.random() * 3)];
+const casillas = document.querySelectorAll(".casilla");
+const mensaje = document.getElementById("mensaje");
 
-    let resultado = "";
+let tablero = ["","","","","","","","",""];
+let jugador = "X";
+let juegoActivo = true;
 
-    if (eleccionJugador === eleccionCPU) {
-        resultado = "🤝 Empate";
-    } else if (
-        (eleccionJugador === "Piedra" && eleccionCPU === "Tijera") ||
-        (eleccionJugador === "Papel" && eleccionCPU === "Piedra") ||
-        (eleccionJugador === "Tijera" && eleccionCPU === "Papel")
-    ) {
-        resultado = "🎉 ¡Ganaste!";
-    } else {
-        resultado = "😢 Perdiste";
+const combinaciones = [
+    [0,1,2],
+    [3,4,5],
+    [6,7,8],
+    [0,3,6],
+    [1,4,7],
+    [2,5,8],
+    [0,4,8],
+    [2,4,6]
+];
+
+casillas.forEach(casilla=>{
+    casilla.addEventListener("click", jugar);
+});
+
+function jugar() {
+    const indice = this.dataset.index;
+
+    if(tablero[indice] !== "" || !juegoActivo){
+        return;
     }
 
-    document.getElementById("resultado").innerHTML =
-        `Tú: <b>${eleccionJugador}</b><br>
-         CPU: <b>${eleccionCPU}</b><br><br>
-         ${resultado}`;
+    tablero[indice] = jugador;
+    this.textContent = jugador;
+
+    if(verificarGanador()){
+        mensaje.textContent = "Ganó " + jugador + " 🎉";
+        juegoActivo = false;
+        return;
+    }
+
+    if(!tablero.includes("")){
+        mensaje.textContent = "Empate 🤝";
+        juegoActivo = false;
+        return;
+    }
+
+    jugador = jugador === "X" ? "O" : "X";
+    mensaje.textContent = "Turno de " + jugador;
+}
+
+function verificarGanador(){
+    return combinaciones.some(comb=>{
+        return (
+            tablero[comb[0]] &&
+            tablero[comb[0]] === tablero[comb[1]] &&
+            tablero[comb[1]] === tablero[comb[2]]
+        );
+    });
+}
+
+function reiniciar(){
+    tablero = ["","","","","","","","",""];
+    jugador = "X";
+    juegoActivo = true;
+
+    casillas.forEach(c=>{
+        c.textContent = "";
+    });
+
+    mensaje.textContent = "Turno de X";
 }
 </script>
 
