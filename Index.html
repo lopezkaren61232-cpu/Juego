@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piedra, Papel o Tijera</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    margin-top:50px;
+}
+button{
+    padding:10px 20px;
+    margin:10px;
+    font-size:18px;
+    cursor:pointer;
+}
+#resultado{
+    margin-top:20px;
+    font-size:22px;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<h1>Piedra, Papel o Tijera</h1>
+
+<button onclick="jugar('Piedra')">🪨 Piedra</button>
+<button onclick="jugar('Papel')">📄 Papel</button>
+<button onclick="jugar('Tijera')">✂️ Tijera</button>
+
+<div id="resultado"></div>
+
+<script>
+function jugar(eleccionJugador) {
+    const opciones = ["Piedra", "Papel", "Tijera"];
+    const eleccionCPU = opciones[Math.floor(Math.random() * 3)];
+
+    let resultado = "";
+
+    if (eleccionJugador === eleccionCPU) {
+        resultado = "🤝 Empate";
+    } else if (
+        (eleccionJugador === "Piedra" && eleccionCPU === "Tijera") ||
+        (eleccionJugador === "Papel" && eleccionCPU === "Piedra") ||
+        (eleccionJugador === "Tijera" && eleccionCPU === "Papel")
+    ) {
+        resultado = "🎉 ¡Ganaste!";
+    } else {
+        resultado = "😢 Perdiste";
+    }
+
+    document.getElementById("resultado").innerHTML =
+        `Tú: <b>${eleccionJugador}</b><br>
+         CPU: <b>${eleccionCPU}</b><br><br>
+         ${resultado}`;
+}
+</script>
+
+</body>
+</html>
